@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ organization.name }} - Dettaglio Organizzazione{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="mb-8">
+        <div class="flex flex-row items-center justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-foreground">{{ organization.name }}</h1>
+                <p class="mt-2 text-sm text-muted-foreground">{{ organization.description }}</p>
+            </div>
+            {% if membership and membership.role in 'admin,manager' %}
+            <div>
+                <a href="{% url 'organization_dashboard' organization_id=organization.id %}" class="btn-primary">
+                    Vai alla Dashboard
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="h-4 w-4" fill="currentColor"><path d="M502.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L402.7 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l370.7 0-105.4 105.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg>
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 border-t border-border pt-4 mt-6 text-sm text-muted-foreground">
+            <div>
+                <span class="block text-xs uppercase font-semibold text-muted-foreground">Email</span>
+                <span class="info-box-value">{{ organization.email }}</span>
+            </div>
+            {% if organization.phone %}
+            <div>
+                <span class="block text-xs uppercase font-semibold text-muted-foreground">Telefono</span>
+                <span class="info-box-value">{{ organization.phone }}</span>
+            </div>
+            {% endif %}
+            {% if organization.address %}
+            <div>
+                <span class="block text-xs uppercase font-semibold text-muted-foreground">Indirizzo</span>
+                <span class="info-box-value">{{ organization.address }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div>
+        <h2 class="text-2xl font-bold text-foreground mb-6">Eventi Organizzati</h2>
+        <div class="grid grid-cols-3 gap-6">
+            {% for event in events %}
+            <a href="{% url 'event_detail' event_id=event.id %}" class="event-card group">
+                {% with first_pic=event.event_pics.all.0 %}
+                {% if first_pic %}
+                <img src="{{ first_pic.image.url }}" alt="{{ event.title }}" class="event-card-img">
+                {% endif %}
+                {% endwith %}
+
+                <div class="p-4">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1">{{ event.title }}</h3>
+                        <span class="event-card-badge">{{ event.get_event_type_display }}</span>
+                    </div>
+
+                    <p class="text-sm text-muted-foreground line-clamp-2 mb-3">{{ event.description }}</p>
+
+                    <div class="flex items-center gap-4 text-sm text-muted-foreground opacity-80 px-4">
+                        <ul class="list-disc">
+                            <li>
+                                <span class="inline-flex items-center gap-1">
+                                    <p>Quando? : </p>
+                                    {{ event.start_timestamp|date:"d M Y" }}
+                                </span>
+                            </li>
+                            <li>
+                                <span class="inline-flex items-center gap-1">
+                                    <p>Dove? : </p>
+                                    {{ event.location|truncatechars:40 }}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-3 pt-3 border-t border-border">
+                        <span class="text-sm font-semibold text-foreground">{% if event.price == 0 %}Gratuito{% else %}&euro;{{ event.price }}{% endif %}</span>
+                        <span class="text-xs text-muted-foreground">{{ event.event_registrations.count }}/{{ event.max_partecipants }} iscritti</span>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="col-span-full py-8 text-center text-muted-foreground">
+                Nessun evento organizzato al momento.
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

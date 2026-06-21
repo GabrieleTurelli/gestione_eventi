@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profilo{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    <div class="grid grid-cols-4 gap-6">
+        <aside class="sticky top-28 self-start block col-span-1 space-y-2">
+            <h1 class="text-2xl font-bold text-foreground mb-6">Profilo</h1>
+
+            <div class="card p-6">
+                <div class="flex flex-col items-center text-center mb-6">
+                    <h2 class="font-semibold text-foreground">{{ user.first_name }} {{ user.last_name }}</h2>
+                    <p class="text-sm text-muted-foreground">{{ user.email }}</p>
+                    <p class="text-xs text-muted-foreground mt-1">@{{ user.username }}</p>
+                    <a href="{% url 'edit_profile' %}"
+                        class="mt-2 text-sm font-medium text-primary hover:underline">Modifica profilo</a>
+                </div>
+
+                <div class="space-y-2 border-t border-border pt-4">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-muted-foreground">Eta</span>
+                        <span class="text-foreground">{{ user.age }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-muted-foreground">Sesso</span>
+                        <span class="text-foreground">{{ user.get_sex_display }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-muted-foreground">Iscritto dal</span>
+                        <span class="text-foreground">{{ user.date_joined|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+
+                <nav class="mt-6 space-y-1 border-t border-border pt-4">
+                    <a href="{% url 'event_list' %}"
+                        class="flex items-center gap-2 nav-link text-primary hover:text-primary/90 hover:underline">
+                        Vai agli eventi ->
+                    </a>
+                </nav>
+            </div>
+
+            {% if pending_invitations %}
+            <h1 class="text-2xl font-bold text-foreground my-6">Inviti in attesa</h1>
+            <div class="card p-4 space-y-3">
+                {% for inv in pending_invitations %}
+                <div class="flex flex-col {% if not forloop.last %}border-b border-border pb-3{% endif %}">
+                    <div class="flex items-center justify-between text-sm">
+                        <span class="font-semibold text-foreground">{{ inv.organization.name }}</span>
+                        <span class="badge bg-secondary">
+                            {{ inv.get_role_display }}
+                        </span>
+                    </div>
+                    <div class="flex gap-2 mt-3">
+                        <form method="POST" action="{% url 'accept_invitation' invitation_id=inv.id %}" class="flex-1">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full text-center text-xs font-semibold text-white bg-green-700 hover:bg-green-500 py-1.5 px-3 rounded-md shadow-sm transition-colors cursor-pointer">
+                                Accetta
+                            </button>
+                        </form>
+                        <form method="POST" action="{% url 'reject_invitation' invitation_id=inv.id %}" class="flex-1">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full text-center text-xs font-semibold text-white bg-red-500 hover:bg-red-300 py-1.5 px-3 rounded-md shadow-sm transition-colors cursor-pointer">
+                                Rifiuta
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <h1 class="text-2xl font-bold text-foreground my-6">Organizzazioni</h1>
+
+            <div class="card">
+                {% if organizations%}
+                <div class="p-4 space-y-4">
+                    {% for member in organizations %}
+                    <div class="flex flex-col {% if not forloop.last %}border-b border-border pb-3{% endif %}">
+                        <div class="flex items-center justify-between">
+                            <a href="{% url 'organization_detail' organization_id=member.organization.id %}"
+                                class="font-medium text-foreground hover:underline">
+                                {{ member.organization.name }}
+                            </a>
+                            <span class="badge
+                                    {% if member.role == 'admin' %}bg-red-100 text-red-800
+                                    {% elif member.role == 'manager' %}bg-blue-100 text-blue-800
+                                    {% else %}bg-zinc-100 text-zinc-800{% endif %}">
+                                {{ member.get_role_display }}
+                            </span>
+                        </div>
+                        {% if member.role == 'admin' or member.role == 'manager' %}
+                        <a href="{% url 'organization_dashboard' organization_id=member.organization.id %}" class="mt-2 text-xs font-medium text-primary hover:underline">
+                            Vai alla dashboard ->
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <div class="border-t border-border flex pt-3 justify-center items-center w-full">
+                        <a href="{% url 'create_organization' %}" class="btn-primary">
+                            Crea un'organizzazione
+                        </a>
+                    </div>
+
+                </div>
+                {% else %}
+                <div class="w-full h-full flex flex-col gap-4 items-center justify-center p-4">
+                    <p class="text-muted-foreground text-sm text-center">Non sei associato a nessuna organizzazione.</p>
+                    <a href="{% url 'create_organization' %}" class="btn-primary">
+                        Crea un'organizzazione
+                    </a>
+                </div>
+                {% endif%}
+            </div>
+        </aside>
+
+        <div class="col-span-3 py-8">
+            <h1 class="text-2xl font-bold text-foreground mb-2">I tuoi eventi</h1>
+            <h2 class="text-lg text-muted-foreground mb-4">Visualizza gli eventi a cui sei iscritto</h2>
+
+            <div class="grid grid-cols-2 gap-6">
+                {% for reg in registrations %}
+                <a href="{% url 'event_detail' event_id=reg.event.id %}" class="event-card group">
+                    <div class="aspect-[16/9] bg-muted overflow-hidden">
+                        {% with first_pic=reg.event.event_pics.all.0 %}
+                        {% if first_pic %}
+                        <img src="{{ first_pic.image.url }}" alt="{{ reg.event.title }}" class="event-card-img">
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+                    <div class="p-4">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h3 class="font-medium text-foreground group-hover:text-primary transition-colors truncate">
+                                {{ reg.event.title }}
+                            </h3>
+                            <span class="shrink-0 badge
+                                {% if reg.event.status == 'in arrivo' %}bg-blue-100 text-blue-800
+                                {% elif reg.event.status == 'in corso' %}bg-green-100 text-green-800
+                                {% elif reg.event.status == 'annullato' %}bg-red-100 text-red-800
+                                {% else %}bg-zinc-100 text-zinc-800{% endif %}">
+                                {{ reg.event.get_status_display }}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs text-muted-foreground">
+                            <span>{{ reg.event.start_timestamp|date:"d M Y - H:i" }}</span>
+                            <span>{{ reg.event.location|truncatechars:25 }}</span>
+                        </div>
+                        <p class="mt-1 text-xs text-muted-foreground">Iscritto il
+                            {{reg.created_at_timestamp|date:"d/m/Y" }}</p>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="col-span-full card py-16 text-center">
+                    <p class="text-muted-foreground mb-2">Non sei iscritto a nessun evento.</p>
+                    <a href="{% url 'event_list' %}" class="text-sm font-medium text-primary hover:underline">
+                        Scopri gli eventi disponibili
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

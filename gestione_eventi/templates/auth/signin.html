@@ -1,0 +1,100 @@
+{% extends 'base.html'%}
+{% block title %} Registrati {% endblock%}
+{% block content %}
+<div class="flex flex-1 w-full min-h-screen items-center justify-center overflow-hidden">
+    <div class="min-w-md border border-muted-foreground rounded-xl p-8 -mt-20">
+        <div class="text-center">
+            <h2 class="text-3xl font-bold text-foreground">Crea un account</h2>
+            <p class="mt-2 text-sm text-muted-foreground">oppure</p>
+            <a href="{% url 'login'%}" class="font-medium text-foreground hover:underline">
+                accedi
+            </a>
+        </div>
+
+        <hr class="my-4 text-muted-foreground">
+
+        {% if messages%}
+        <div class="mb-6 space-y-2">
+            {% for message in messages%}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}border-muted-foreground text-foreground{% endif %}">
+                {{ message }}!
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label for="first_name" class="form-label">Nome</label>
+                    <div class="mt-1">
+                        <input id="first_name" name="first_name" type="text" required
+                            class="form-input" placeholder="Mario">
+                    </div>
+                </div>
+                <div>
+                    <label for="last_name" class="form-label">Cognome</label>
+                    <div class="mt-1">
+                        <input id="last_name" name="last_name" type="text" required
+                            class="form-input" placeholder="Rossi">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="username" class="form-label">Nome Utente</label>
+                    <div class="mt-1">
+                        <input id="username" name="username" type="text" required
+                            class="form-input" placeholder="mario_rossi">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="email" class="form-label">Indirizzo Email</label>
+                    <div class="mt-1">
+                        <input id="email" name="email" type="email" required
+                            class="form-input" placeholder="tu@esempio.com">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="age" class="form-label">Eta</label>
+                    <div class="mt-1">
+                        <input id="age" name="age" type="number" min="14" max="120" required
+                            class="form-input" placeholder="25">
+                    </div>
+                </div>
+                <div>
+                    <label for="sex" class="form-label">Sesso</label>
+                    <div class="mt-1">
+                        <select id="sex" name="sex" required class="form-select">
+                            <option value="">Seleziona</option>
+                            <option value="Male">Uomo</option>
+                            <option value="Female">Donna</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-span-2">
+                    <label for="password" class="form-label">Password</label>
+                    <div class="mt-1">
+                        <input id="password" name="password" type="password" required
+                            class="form-input" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <div class="col-span-2">
+                    <label for="password_confirm" class="form-label">Conferma Password</label>
+                    <div class="mt-1">
+                        <input id="password_confirm" name="password_confirm" type="password" required
+                            class="form-input" placeholder="••••••••">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary-full">
+                Registrati
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

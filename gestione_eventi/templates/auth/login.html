@@ -1,0 +1,49 @@
+{% extends 'base.html'%}
+{% block title %} Accedi {% endblock%}
+{% block content %}
+<div class="flex flex-1 w-full min-h-screen items-center justify-center overflow-hidden">
+    <div class="bg-card min-w-md border border-muted-foreground rounded-xl p-8 -mt-20">
+        <div class="text-center gap-2 space-y-2">
+            <h2 class="text-3xl font-bold text-foreground">Bentornato</h2>
+            <p class="text-sm text-muted-foreground">oppure</p>
+            <a href="{% url 'signin'%}" class="font-medium text-foreground hover:underline">
+                crea un account
+            </a>
+        </div>
+
+        <hr class="my-4 text-muted-foreground">
+
+        {% if messages%}
+        <div class="mb-6 space-y-2">
+            {% for message in messages%}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% else %}border-muted-foreground text-foreground{% endif %}">
+                {{ message }}!
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <div class="space-y-2 w-full">
+                <div>
+                    <label for="username" class="form-label">Email</label>
+                    <div class="mt-1">
+                        <input id="username" name="username" type="email" required placeholder="email@esempio.com"
+                            class="form-input">
+                    </div>
+                </div>
+                <div>
+                    <label for="password" class="form-label">Password</label>
+                    <div class="mt-1">
+                        <input id="password" name="password" type="password" required placeholder="••••••••"
+                            class="form-input">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary-full">
+                    Accedi
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

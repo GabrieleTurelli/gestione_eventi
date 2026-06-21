@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ form_title }} - {{ organization.name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-2xl px-6 py-8">
+
+    <nav class="mb-6">
+        <a href="{% url 'organization_dashboard' organization_id=organization.id %}"
+            class="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground hover:underline transition-colors">
+            <!-- svg presi da font awesome 5 (https://fontawesome.com/search?q=arrow%20leftr) -->
+            <svg xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 512 512" class="h-4 w-4" currentColor="currentColor" stroke="currentColor">
+                <path
+                    d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 288 480 288c17.7 0 32-14.3 32-32s-14.3-32-32-32l-370.7 0 105.4-105.4c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z" />
+            </svg>
+            Torna alla dashboard
+        </a>
+    </nav>
+
+    <div class="card">
+        <div class="border-b border-border px-6 py-4">
+            <h1 class="text-2xl font-bold text-foreground">{{ form_title }}</h1>
+            <p class="text-sm text-foreground"><span class="text-muted-foreground">Organizzazione: </span>{{organization.name }}</p>
+        </div>
+
+        <div class="p-6">
+            {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" class="space-y-5">
+                {% csrf_token %}
+
+                <div>
+                    <label for="title" class="form-label">Titolo dell'evento</label>
+                    <input type="text" name="title" id="title" required maxlength="100"
+                        value="{{ event.title|default:'' }}" placeholder="es. Lettura Libri"
+                        class="form-input">
+                </div>
+
+                <div>
+                    <label for="description" class="form-label">Descrizione</label>
+                    <textarea name="description" id="description" required rows="4" maxlength="1000"
+                        placeholder="Descrivi di cosa riguarderà l'evento..."
+                        class="form-textarea">{{ event.description|default:'' }}</textarea>
+                </div>
+
+                <div>
+                    <label for="location" class="form-label">Indirizzo</label>
+                    <input type="text" name="location" id="location" required maxlength="1000"
+                        value="{{ event.location|default:'' }}" placeholder="es. Via Roma 10, Milano o Online"
+                        class="form-input">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                          <!-- CULTURAL = "culturale", "Culturale"
+                                WORKSHOP = "workshop", "Workshop"
+                                MEETING = "incontri", "Incontro"
+                                FUNDRAISER = "raccolta fondi", "Raccolta fondi"
+                                ENTERTAINMENT = "intrattenimento", "Intrattenimento"
+                                SPORTS = "sport", "Sport" -->
+                        <label for="event_type" class="form-label">Tipo di Evento</label>
+                        <select name="event_type" id="event_type" required class="form-select">
+                            <option value="culturale" {% if event.event_type == 'culturale' %}selected{% endif %}>Culturale</option>
+                            <option value="workshop" {% if event.event_type == 'workshop' %}selected{% endif %}>Workshop</option>
+                            <option value="incontri" {% if event.event_type == 'incontri' %}selected{% endif %}>Incontro</option>
+                            <option value="raccolta fondi" {% if event.event_type == 'raccolta fondi' %}selected{% endif %}>Raccolta fondi</option>
+                            <option value="intrattenimento" {% if event.event_type == 'intrattenimento' %}selected{% endif %}>Intrattenimento</option>
+                            <option value="sport" {% if event.event_type == 'sport' %}selected{% endif %}>Sport</option>
+                        </select>
+                    </div>
+
+                    {% if form_title == "Modifica evento" %}
+                    <div>
+                        <label for="status" class="form-label">Stato dell'Evento</label>
+                        <select name="status" id="status" required class="form-select">
+                            <option value="in arrivo" {% if event.status == 'in arrivo' %}selected{% endif %}>In arrivo</option>
+                            <option value="in corso" {% if event.status == 'in corso' %}selected{% endif %}>In corso</option>
+                            <option value="cancellato" {% if event.status == 'cancellato' %}selected{% endif %}>Annullato</option>
+                            <option value="finito" {% if event.status == 'finito' %}selected{% endif %}>Terminato</option>
+                        </select>
+                    </div>
+                    {% endif %}
+
+                    <div>
+                        <label for="max_partecipants" class="form-label">Capacità Massima (Posti)</label>
+                        <input type="number" name="max_partecipants" id="max_partecipants" required min="1"
+                            value="{{ event.max_partecipants|default:'' }}" placeholder="es. 50"
+                            class="form-input">
+                    </div>
+                    <div>
+                        <label for="price" class="form-label">Prezzo (€)</label>
+                        <input type="number" name="price" id="price" required min="0" step="0.01"
+                            value="{{ event.price|default:'0.00' }}"
+                            class="form-input">
+                    </div>
+
+                    <div>
+                        <label for="start_timestamp" class="form-label">Data e Ora di Inizio</label>
+                        <input type="datetime-local" name="start_timestamp" id="start_timestamp" required
+                            value="{% if event.start_timestamp %}{{ event.start_timestamp|date:'Y-m-d\TH:i'|default:event.start_timestamp }}{% endif %}"
+                            class="form-input">
+                    </div>
+                    <div>
+                        <label for="end_timestamp" class="form-label">Data e Ora di Fine</label>
+                        <input type="datetime-local" name="end_timestamp" id="end_timestamp" required
+                            value="{% if event.end_timestamp %}{{ event.end_timestamp|date:'Y-m-d\TH:i'|default:event.end_timestamp }}{% endif %}"
+                            class="form-input">
+                    </div>
+
+                    <div>
+                        <label for="registration_deadline" class="form-label">Scadenza Iscrizioni</label>
+                        <input type="datetime-local" name="registration_deadline" id="registration_deadline" required
+                            value="{% if event.registration_deadline %}{{ event.registration_deadline|date:'Y-m-d\TH:i'|default:event.registration_deadline }}{% endif %}"
+                            class="form-input">
+                    </div>
+                    {% if event and event.event_pics.all %}
+                    <div class="col-span-2 space-y-2">
+                        <label class="form-label">Immagini attuali dell'evento</label>
+                        <div class="grid grid-cols-3 gap-4">
+                            {% for pic in event.event_pics.all %}
+                            <div class="relative border border-border rounded-lg p-2 bg-background flex flex-col items-center gap-2">
+                                <img src="{{ pic.image.url }}" class="h-24 w-24 object-cover rounded-md" alt="Immagine evento">
+                                <label class="inline-flex items-center gap-1.5 text-xs text-red-500 cursor-pointer hover:text-red-700 transition-colors">
+                                    <input type="checkbox" name="delete_images" value="{{ pic.id }}" class="rounded border-input text-red-600 focus:ring-red-500">
+                                    Elimina
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="col-span-2 border border-dashed border-border rounded-lg p-4 bg-background">
+                        <label for="images" class="form-label">
+                            Aggiungi immagini all'evento (max 3 in totale)
+                        </label>
+                        <input type="file" name="images" id="images" multiple accept="image/*"
+                            class="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-md
+                            file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-border">
+                    <a href="{% url 'organization_dashboard' organization_id=organization.id %}" class="btn-ghost">
+                        Annulla
+                    </a>
+                    <button type="submit" class="btn-primary">
+                        {% if event %}Salva modifiche{% else %}Crea evento{% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('images').addEventListener('change', function () {
+        if (this.files.length > 3) {
+            alert("Puoi selezionare un massimo di 3 immagini.");
+            this.value = '';
+        }
+    });
+</script>
+{% endblock %}

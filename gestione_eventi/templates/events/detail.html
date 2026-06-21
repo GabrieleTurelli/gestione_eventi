@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load icons %}
+{% load tz %}
+{% load static %} {% block title %}Eventi{% endblock %} {% block content %}
+<div class="text-foreground p-4 max-w-7xl mx-auto">
+    <a href="{% url 'event_list' %}"
+        class="inline-flex items-center gap-2 py-4 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+        {% icon "arrow-left" renderer="fontawesome4" %}
+        <span>Indietro</span>
+    </a>
+    <div class="border border-muted-foreground rounded-2xl">
+
+        <div class="w-full flex flex-row gap-4 p-4">
+            {% for pic in event.event_pics.all %}
+            <img src="{{ pic.image.url }}" alt="img-{{event.title}}" class="gallery-img">
+            {% endfor %}
+        </div>
+
+        <div class="space-4 gap-4 p-4 w-full">
+            <div class="space-y-4">
+                <h1 class="text-4xl font-semibold">{{ event.title }}</h1>
+                <p>
+                    <span class="text-muted-foreground">Organizzato da </span>
+                    <a href="{% url 'organization_detail' organization_id=event.organization.id %}"
+                        class="hover:underline">
+                        {{ event.organization.name}}
+                    </a>
+                </p>
+                <span>{{event.description}}</span>
+            </div>
+
+            <div class="grid grid-cols-2 grid-rows-2 gap-4 pt-6">
+                <div class="info-box">
+                    <div class="flex flex-col items-start">
+                        <span class="info-box-label">Data e ora</span>
+                        <span class="info-box-value">{{ event.start_timestamp|localtime|date:"d/m/Y H:i"}}</span>
+                        <span class="info-box-label">fino al</span>
+                        <span class="info-box-value">{{ event.end_timestamp|localtime|date:"d/m/Y H:i"}}</span>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <div class="flex flex-col items-start justify-center my-auto">
+                        <span class="info-box-label">Luogo</span>
+                        <span class="info-box-value">{{event.location}}</span>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <div class="flex flex-col items-start justify-center my-auto">
+                        <span class="info-box-label">Partecipanti</span>
+                        <span class="info-box-value">{{event.event_registrations.count}}/{{event.max_partecipants}}</span>
+                    </div>
+                </div>
+                <div class="info-box">
+                    <div class="flex flex-col items-start justify-center my-auto">
+                        <span class="info-box-label">Iscrizioni entro</span>
+                        <span class="info-box-value">{{event.registration_deadline|localtime|date:"d/m/Y H:i"}}</span>
+                    </div>
+                </div>
+
+                <div class="w-full col-span-2">
+                {% if public_notes %}
+                    <hr class="text-muted-foreground my-8">
+                    <div class="mt-8 space-y-4 w-full">
+                        <h3 class="text-xl font-semibold text-foreground">Note dell'evento</h3>
+                        <div class="grid gap-4 grid-cols-2">
+                            {% for note in public_notes %}
+                            <div class="card p-4">
+                                <h4 class="font-semibold text-foreground text-base">{{ note.title }}</h4>
+                                <p class="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{{ note.description }}</p>
+                                <p class="text-xs text-muted-foreground mt-3">
+                                    Pubblicata il {{ note.created_at_timestamp|date:"d/m/Y H:i" }}
+                                </p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <hr class="text-muted-foreground my-8">
+                    <div class="w-full flex justify-between">
+                        <span class="text-5xl">&euro;{{event.price}}</span>
+                        {% if not is_authenticated and can_register %}
+                        <form method="POST" action="{% url 'book_event' event_id=event.id %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="p-4 border border-muted-foreground bg-primary hover:bg-primary/80 text-background rounded-xl transition-colors duration-200">
+                                Accedi per iscriverti
+                            </button>
+                        </form>
+                        {% elif is_registered %}
+                        <form method="POST" action="{% url 'unbook_event' event_id=event.id %}">
+                            {% csrf_token %}
+                            <button
+                                class="p-4 border border-muted-foreground bg-red-900 hover:bg-red-400/80 text-background rounded-xl transition-colors duration-200 cursor-not-allowed"
+                                type="submit">
+                                Annulla iscrizione
+                            </button>
+                        </form>
+
+                        {% elif is_authenticated and can_register %}
+                        <form method="POST" action="{% url 'book_event' event_id=event.id %}">
+                            {% csrf_token %}
+                            <button type="submit"
+                                class="p-4 border border-muted-foreground bg-primary hover:bg-primary/80 text-background rounded-xl transition-colors duration-200">
+                                Registrati
+                            </button>
+                        </form>
+                        {% else %}
+                        <button
+                            class="p-4 border border-muted-foreground bg-muted text-muted-foreground rounded-xl transition-colors duration-200 cursor-not-allowed"
+                            disabled>
+                            Iscrizioni non disponibili
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endblock %}

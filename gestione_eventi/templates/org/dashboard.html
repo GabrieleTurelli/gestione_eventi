@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ organization.name }} - Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-container">
+
+    {% if messages %}
+    <div class="mb-6 space-y-2">
+        {% for message in messages %}
+        <div class="alert
+            {% if message.tags == 'error' %}alert-error
+            {% elif message.tags == 'success' %}alert-success
+            {% else %}border-border bg-zinc-50 text-zinc-700{% endif %}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="grid grid-cols-4 gap-6">
+        <aside class="sticky top-24 self-start col-span-1 space-y-6">
+            <h1 class="text-2xl font-bold text-foreground">Dashboard</h1>
+
+            <div class="card p-6">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h2 class="font-semibold text-foreground text-lg">{{ organization.name }}</h2>
+                        <span class="badge mt-1 bg-purple-100 text-purple-800">
+                            {{ user_role }}
+                        </span>
+                    </div>
+                    {% if is_admin %}
+                    <a href="{% url 'org_edit_organization' organization_id=organization.id %}"
+                       class="text-xs font-medium text-primary hover:underline">
+                        Modifica
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="space-y-3 text-sm border-t border-border pt-4">
+                    {% if organization.description %}
+                    <div>
+                        <span class="text-xs text-muted-foreground block">Descrizione</span>
+                        <span class="text-foreground">{{ organization.description }}</span>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <span class="text-xs text-muted-foreground block">Email</span>
+                        <span class="text-foreground">{{ organization.email }}</span>
+                    </div>
+                    {% if organization.phone %}
+                    <div>
+                        <span class="text-xs text-muted-foreground block">Telefono</span>
+                        <span class="text-foreground">{{ organization.phone }}</span>
+                    </div>
+                    {% endif %}
+                    {% if organization.address %}
+                    <div>
+                        <span class="text-xs text-muted-foreground block">Indirizzo</span>
+                        <span class="text-foreground">{{ organization.address }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="border-t border-border pt-4 mt-4 space-y-2">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">Statistiche</h3>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-muted-foreground">Eventi totali</span>
+                        <span class="font-semibold text-foreground">{{ events.count }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-muted-foreground">Eventi attivi</span>
+                        <span class="font-semibold text-foreground">{{ active_events_count }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-muted-foreground">Iscrizioni totali</span>
+                        <span class="font-semibold text-foreground">{{ total_registrations }}</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-muted-foreground">Membri team</span>
+                        <span class="font-semibold text-foreground">{{ organization.memberships.count }}</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-span-3 space-y-6">
+            <div>
+                <h1 class="text-2xl font-bold text-foreground mb-2">Eventi e Membri</h1>
+                <h2 class="text-lg text-muted-foreground mb-4">Gestisci gli eventi, le note e i membri del team dell'organizzazione</h2>
+            </div>
+
+            <div class="card">
+                <div class="border-b border-border px-6 py-4 flex items-center justify-between">
+                    <h2 class="text-xl font-bold text-foreground">Gestione Eventi</h2>
+                    {% if is_admin %}
+                    <a href="{% url 'org_create_event' organization_id=organization.id %}" class="btn-primary">
+                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="h-4 w-4" stroke="currentColor" fill="currentColor">
+                            <path d="M256 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 160-160 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l160 0 0 160c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160 160 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-160 0 0-160z"/>
+                        </svg>
+                        Crea nuovo evento
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="divide-y divide-border">
+                    {% for event in events %}
+                    <div class="p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <a href="{% url 'event_detail' event_id=event.id %}"
+                                   class="font-semibold text-foreground hover:text-primary transition-colors text-lg">
+                                    {{ event.title }}
+                                </a>
+                                <span class="badge border
+                                    {% if event.status == 'in arrivo' %}bg-blue-200 text-blue-800 border-blue-800
+                                    {% elif event.status == 'in corso' %}bg-green-200 text-green-800 border-green-800
+                                    {% elif event.status == 'cancellato' %}bg-red-200 text-red-800 border-red-800
+                                    {% else %}bg-zinc-100 text-zinc-800 border-zinc-800{% endif %}">
+                                    {{ event.get_status_display }}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                {% if is_manager %}
+                                <a href="{% url 'org_edit_event' organization_id=organization.id event_id=event.id %}"
+                                   class="rounded-md p-2 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" title="Modifica">
+                                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="h-4 w-4" fill="currentColor" stroke="currentColor"><path d="M441 58.9L453.1 71c9.4 9.4 9.4 24.6 0 33.9L424 134.1 377.9 88 407 58.9c9.4-9.4 24.6-9.4 33.9 0zM209.8 256.2L344 121.9 390.1 168 255.8 302.2c-2.9 2.9-6.5 5-10.4 6.1l-58.5 16.7 16.7-58.5c1.1-3.9 3.2-7.5 6.1-10.4zM373.1 25L175.8 222.2c-8.7 8.7-15 19.4-18.3 31.1l-28.6 100c-2.4 8.4-.1 17.4 6.1 23.6s15.2 8.5 23.6 6.1l100-28.6c11.8-3.4 22.5-9.7 31.1-18.3L487 138.9c28.1-28.1 28.1-73.7 0-101.8L474.9 25C446.8-3.1 401.2-3.1 373.1 25zM88 64C39.4 64 0 103.4 0 152L0 424c0 48.6 39.4 88 88 88l272 0c48.6 0 88-39.4 88-88l0-112c0-13.3-10.7-24-24-24s-24 10.7-24 24l0 112c0 22.1-17.9 40-40 40L88 464c-22.1 0-40-17.9-40-40l0-272c0-22.1 17.9-40 40-40l112 0c13.3 0 24-10.7 24-24s-10.7-24-24-24L88 64z"/></svg>
+                                </a>
+                                {% endif %}
+                                {% if is_admin %}
+                                <form method="POST" action="{% url 'org_delete_event' organization_id=organization.id event_id=event.id %}"
+                                      onsubmit="return confirm('Eliminare questo evento?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="rounded-md p-2 text-muted-foreground hover:text-red-600 hover:bg-red-50 transition-colors" title="Elimina">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="h-4 w-4" fill="currentColor" stroke="currentColor"><path d="M136.7 5.9L128 32 32 32C14.3 32 0 46.3 0 64S14.3 96 32 96l384 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0-8.7-26.1C306.9-7.2 294.7-16 280.9-16L167.1-16c-13.8 0-26 8.8-30.4 21.9zM416 144L32 144 53.1 467.1C54.7 492.4 75.7 512 101 512L347 512c25.3 0 46.3-19.6 47.9-44.9L416 144z"/></svg>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="w-full flex flex-row gap-4">
+                            {% for pic in event.event_pics.all %}
+                            <img src="{{ pic.image.url }}" alt="img-{{event.title}}" class="gallery-img">
+                            {% endfor %}
+                        </div>
+
+                        <div class="flex gap-4 text-sm text-muted-foreground">
+                            <span>{{ event.start_timestamp|date:"d M Y - H:i" }}</span>
+                            <span>{{ event.event_registrations.count }}/{{ event.max_partecipants }} iscritti</span>
+                        </div>
+
+                        {% if event.notes.exists %}
+                        <div class="bg-muted/50 rounded-lg p-4 space-y-2">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Note dell'evento</p>
+                            <div class="space-y-2">
+                                {% for note in event.notes.all %}
+                                <div class="flex items-start justify-between bg-card border border-border rounded-md p-3">
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-2">
+                                            <h4 class="font-semibold text-sm text-foreground">{{ note.title }}</h4>
+                                            {% if note.is_internal %}
+                                            <span class="badge bg-background text-blue-500 border border-blue-500">
+                                                Interna
+                                            </span>
+                                            {% else %}
+                                            <span class="badge bg-background text-primary border border-primary">
+                                                Pubblica
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        <p class="text-sm text-muted-foreground mt-1">{{ note.description }}</p>
+                                        <p class="text-xs text-muted-foreground mt-2">
+                                            Aggiunta da <span class="font-medium text-foreground">{{ note.created_by.username }}</span> il {{ note.created_at_timestamp|date:"d/m/Y H:i" }}
+                                        </p>
+                                    </div>
+                                    {% if is_admin %}
+                                    <form method="POST" action="{% url 'org_delete_note' organization_id=organization.id note_id=note.id %}"
+                                          onsubmit="return confirm('Eliminare questa nota?')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="rounded p-1 text-muted-foreground hover:text-red-600 transition-colors" title="Elimina nota">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" class="h-4 w-4" fill="currentColor" stroke="currentColor"><path d="M136.7 5.9L128 32 32 32C14.3 32 0 46.3 0 64S14.3 96 32 96l384 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-96 0-8.7-26.1C306.9-7.2 294.7-16 280.9-16L167.1-16c-13.8 0-26 8.8-30.4 21.9zM416 144L32 144 53.1 467.1C54.7 492.4 75.7 512 101 512L347 512c25.3 0 46.3-19.6 47.9-44.9L416 144z"/></svg>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if is_manager %}
+                        <details class="group">
+                            <summary class="cursor-pointer text-xs font-semibold text-primary hover:underline select-none">
+                                Aggiungi una nota
+                            </summary>
+                            <form method="POST" action="{% url 'org_add_note' organization_id=organization.id event_id=event.id %}" class="mt-3 space-y-3">
+                                {% csrf_token %}
+                                <input type="text" name="note_title" required placeholder="Titolo della nota" maxlength="100"
+                                       class="form-input">
+                                <textarea name="note_description" required placeholder="Descrizione..." rows="2" maxlength="1000"
+                                          class="form-textarea"></textarea>
+                                <div class="flex items-center justify-between">
+                                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                                        <input type="checkbox" name="is_internal" checked
+                                               class="rounded border-input text-primary accent-primary focus:ring-primary h-4 w-4 bg-card">
+                                        <span class="text-xs font-semibold text-muted-foreground uppercase">Nota interna</span>
+                                    </label>
+                                    <button type="submit" class="btn-primary text-xs px-4 py-2">
+                                        Salva nota
+                                    </button>
+                                </div>
+                            </form>
+                        </details>
+                    {% endif %}
+                    </div>
+                    {% empty %}
+                    <div class="p-8 text-center text-muted-foreground">
+                        Nessun evento creato per questa organizzazione.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="border-b border-border px-6 py-4">
+                    <h2 class="text-xl font-bold text-foreground">Membri del Team</h2>
+                </div>
+
+                <div class="divide-y divide-border">
+                    {% for m in organization.memberships.all %}
+                    <div class="p-6 flex items-center justify-between">
+                        <div>
+                            <p class="font-semibold text-foreground">
+                                {{ m.user.first_name }} {{ m.user.last_name }}
+                                {% if m.user == request.user %}<span class="text-xs text-muted-foreground">(tu)</span>{% endif %}
+                            </p>
+                            <p class="text-sm text-muted-foreground">{{ m.user.email }}</p>
+
+                            {% if is_admin and m.user != request.user %}
+                            <div class="flex items-center gap-3 mt-3">
+                                <form method="POST" action="{% url 'org_update_member_role' organization_id=organization.id membership_id=m.id %}" class="flex items-center gap-2">
+                                    {% csrf_token %}
+                                    <select name="role" class="form-select text-xs py-1.5">
+                                        <option value="admin" {% if m.role == 'admin' %}selected{% endif %}>Admin</option>
+                                        <option value="manager" {% if m.role == 'manager' %}selected{% endif %}>Manager</option>
+                                        <option value="member" {% if m.role == 'member' %}selected{% endif %}>Membro</option>
+                                    </select>
+                                    <button type="submit" class="rounded-lg bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 transition-colors">
+                                        Aggiorna Ruolo
+                                    </button>
+                                </form>
+                                <form method="POST" action="{% url 'org_remove_member' organization_id=organization.id membership_id=m.id %}"
+                                      onsubmit="return confirm('Rimuovere {{ m.user.username }} dall\'organizzazione?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-danger">
+                                        Rimuovi
+                                    </button>
+                                </form>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <span class="badge
+                            {% if m.role == 'admin' %}bg-purple-100 text-purple-800
+                            {% elif m.role == 'manager' %}bg-amber-100 text-amber-800
+                            {% else %}bg-zinc-100 text-zinc-800{% endif %}">
+                            {{ m.get_role_display }}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <div class="p-6 text-center text-muted-foreground">
+                        Nessun membro presente.
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if is_admin %}
+                <div class="border-t border-border p-6 bg-muted/20">
+                    <h3 class="text-sm font-semibold text-foreground mb-3">Aggiungi un nuovo membro</h3>
+                    <form method="POST" action="{% url 'org_add_member' organization_id=organization.id %}" class="flex gap-2">
+                        {% csrf_token %}
+                        <input type="email" name="email" required placeholder="Indirizzo email dell'utente registrato"
+                               class="form-input flex-1">
+                        <button type="submit" class="btn-primary">
+                            Aggiungi
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

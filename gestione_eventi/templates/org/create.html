@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{%block title %}Crea Organizzazione{% endblock %}
+
+{%block content %}
+<div class="mx-auto max-w-md px-4 py-8 h-screen flex flex-col justify-center items-center -mt-20">
+    <h1 class="text-2xl font-bold tracking-tight text-foreground mb-2 w-full text-start">Crea una nuova organizzazione</h1>
+    <p class="text-muted-foreground mb-4">
+        Una volta creata, diventerai il proprietario dell'organizzazione e potrai invitare altri membri.
+    </p>
+    <div class="card p-6">
+        <form method="POST" class="space-y-5">
+            {% csrf_token %}
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label for="name" class="form-label">Nome</label>
+                    <input type="text" id="name" name="name" required class="form-input mt-1">
+                </div>
+                <div>
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" id="email" name="email" required class="form-input mt-1">
+                </div>
+                <div>
+                    <label for="phone" class="form-label">Telefono</label>
+                    <div class="mt-1">
+                        <input type="text" id="phone" name="phone" required class="form-input">
+                    </div>
+                </div>
+                <div>
+                    <label for="address" class="form-label">Indirizzo</label>
+                    <div class="mt-1">
+                        <input type="text" id="address" name="address" required class="form-input">
+                    </div>
+                </div>
+                <div class="col-span-2">
+                    <label for="description" class="form-label">Descrizione</label>
+                    <textarea id="description" name="description" rows="4" minlength="10" maxlength="500"
+                        class="form-textarea mt-1"></textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary-full">
+                Crea Organizzazione
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

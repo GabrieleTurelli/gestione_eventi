@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profilo di {{ target_user.username }}{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="grid grid-cols-4 gap-6">
+        <aside class="col-span-1 space-y-6">
+            <div class="card p-6">
+                <div class="flex flex-col items-center text-center mb-6">
+                    <div class="inline-flex items-center justify-center h-16 w-16 rounded-full bg-primary/10 text-primary font-bold text-2xl mb-3">
+                        {{ target_user.first_name|default:target_user.username|make_list|first|upper }}
+                    </div>
+                    <h2 class="font-bold text-foreground text-lg">{{ target_user.first_name }} {{ target_user.last_name }}</h2>
+                    <p class="text-sm text-muted-foreground">@{{ target_user.username }}</p>
+                    <p class="text-sm text-muted-foreground mt-1">{{ target_user.email }}</p>
+                </div>
+
+                <div class="space-y-3 border-t border-border pt-4 text-sm">
+                    <div class="flex justify-between">
+                        <span class="text-muted-foreground">Età</span>
+                        <span class="info-box-value">{{ target_user.age }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-muted-foreground">Sesso</span>
+                        <span class="info-box-value">{{ target_user.get_sex_display }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-muted-foreground">Iscritto dal</span>
+                        <span class="info-box-value">{{ target_user.date_joined|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-6">
+                <h3 class="font-semibold text-foreground mb-4">Organizzazioni</h3>
+                <div class="space-y-3">
+                    {% for membership in organizations %}
+                    <div class="flex items-center justify-between {% if not forloop.last %}border-b border-border pb-3{% endif %}">
+                        <a href="{% url 'organization_detail' organization_id=membership.organization.id %}" class="font-medium text-foreground hover:underline text-sm">
+                            {{ membership.organization.name }}
+                        </a>
+                        <span class="badge bg-zinc-100 text-zinc-800">
+                            {{ membership.get_role_display }}
+                        </span>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-muted-foreground">Nessuna organizzazione.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </aside>
+
+        <div class="col-span-3">
+            <h2 class="text-2xl font-bold text-foreground mb-2">Eventi di {{ target_user.username }}</h2>
+            <p class="text-sm text-muted-foreground mb-6">Visualizza gli eventi a cui partecipa</p>
+
+            <div class="grid grid-cols-2 gap-6">
+                {% for reg in registrations %}
+                <a href="{% url 'event_detail' event_id=reg.event.id %}" class="event-card group">
+                    {% with first_pic=reg.event.event_pics.all.0 %}
+                    {% if first_pic %}
+                    <div class="aspect-video bg-muted overflow-hidden">
+                        <img src="{{ first_pic.image.url }}" alt="{{ reg.event.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                    </div>
+                    {% endif %}
+                    {% endwith %}
+
+                    <div class="p-4">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-1 text-base">{{ reg.event.title }}</h3>
+                            <span class="event-card-badge">{{ reg.event.get_event_type_display }}</span>
+                        </div>
+                        <p class="text-sm text-muted-foreground line-clamp-2 mb-3">{{ reg.event.description }}</p>
+                        <div class="flex items-center justify-between text-xs text-muted-foreground mt-3 pt-3 border-t border-border">
+                            <span>{{ reg.event.start_timestamp|date:"d M Y - H:i" }}</span>
+                            <span>{{ reg.event.location|truncatechars:20 }}</span>
+                        </div>
+                    </div>
+                </a>
+                {% empty %}
+                <div class="col-span-full py-8 text-center text-muted-foreground card">
+                    Nessun evento a cui partecipa al momento.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

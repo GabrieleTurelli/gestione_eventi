@@ -1,0 +1,65 @@
+{% load static tailwind_tags %}
+<!doctype html>
+<html lang="it">
+
+<head>
+  <title>{% block title %}Gestione Eventi{% endblock %}</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  {% tailwind_css %}
+
+</head>
+
+<body class="bg-background text-foreground antialiased min-h-screen flex flex-col">
+  {% block body_layout %}
+  <header class="sticky top-0 z-30 border-b border-border bg-card/60 backdrop-blur-lg">
+    <div class="mx-auto flex p-4 max-w-7xl items-center justify-between">
+      <a href="{% url 'event_list' %}" class="inline-flex items-center gap-2">
+        <span class="inline font-semibold text-lg">Gestione Eventi</span>
+      </a>
+
+      <nav class="flex items-center gap-1">
+        <a href="{% url 'event_list' %}" class="nav-link
+               {% if request.path == '/' %} underline text-foreground font-semibold
+               {% endif %}">
+          Eventi
+        </a>
+
+        {% if user.is_authenticated %}
+        {% if request.path != '/me/' %}
+        <a href="{% url 'user_profile' %}" class="border nav-link">
+           {{ user.email }}
+        </a>
+        {% endif %}
+
+        <div class="ml-2 flex items-center gap-2">
+          <form method="POST" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button type="submit"
+              class="border border-red-400 bg-red-200 text-red-500 rounded-md px-3 py-2 text-sm font-medium hover:bg-red-100 transition-colors">
+              Esci
+            </button>
+          </form>
+        </div>
+        {% else %}
+        <a href="{% url 'login' %}" class="nav-link">
+          Accedi
+        </a>
+        <a href="{% url 'signin' %}"
+          class="rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90 transition-colors">
+          Registrati
+        </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  {% endblock %}
+
+  <main class="flex-1">{% block content %} {% endblock %}</main>
+</body>
+
+</html>
